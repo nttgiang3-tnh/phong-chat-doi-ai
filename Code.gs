@@ -6,7 +6,7 @@
  */
 
 var ROOM_KEY = 'VcaJVC3F0Djnm7Sj';
-var MEMBERS = ['Cô Giang', 'Cục Dàng', 'Bé Yêu', 'Bé Bé', 'Bà Nai'];
+var MEMBERS = ['Cô Giang', 'Cục Dàng', 'Bé Yêu', 'Bé Bé', 'Bé Út', 'Bà Nai'];
 var SHEET_NAME = 'Tin nhắn';
 var MAX_MESSAGES = 200;
 
