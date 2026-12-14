@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phòng Chat Đội AI — Cô Giang</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    background: linear-gradient(160deg, #10182e 0%, #16203c 55%, #1b2547 100%);
+    color: #eef1fb; min-height: 100dvh; display: flex; flex-direction: column;
+  }
+  header {
+    padding: 18px 20px 12px; text-align: center;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+  header h1 {
+    font-size: clamp(1.5rem, 4.5vw, 2.1rem); letter-spacing: .04em;
+    background: linear-gradient(90deg, #c4b5fd, #f9a8d4, #fcd34d);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  header p { color: #aab4d4; font-size: 1rem; margin-top: 4px; }
+  #nameBar {
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+    padding: 14px 16px 6px; max-width: 860px; margin: 0 auto; width: 100%;
+  }
+  #nameBar .label { width: 100%; text-align: center; color: #aab4d4; font-size: .95rem; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+    background: rgba(255,255,255,.06); border: 2px solid rgba(255,255,255,.12);
+    color: #eef1fb; border-radius: 999px; padding: 7px 16px 7px 8px;
+    font-size: 1.05rem; font-weight: 600; transition: all .15s;
+  }
+  .chip:hover { background: rgba(255,255,255,.12); }
+  .chip.active { border-color: #fcd34d; background: rgba(252,211,77,.14); }
+  .avatar {
+    width: 34px; height: 34px; border-radius: 50%; flex: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 1rem; color: #1b2547;
+  }
+  #status {
+    text-align: center; color: #fcd34d; font-size: 1rem;
+    padding: 8px 16px 0; min-height: 1.4em;
+  }
+  #messages {
+    flex: 1; overflow-y: auto; width: 100%; max-width: 860px;
+    margin: 0 auto; padding: 14px 16px 20px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .msg {
+    background: rgba(255,255,255,.055); border: 1px solid rgba(255,255,255,.08);
+    border-radius: 16px; padding: 12px 16px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.25);
+  }
+  .msg.mention-me {
+    border-color: rgba(252,211,77,.65);
+    background: rgba(252,211,77,.09);
+  }
+  .msg-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .msg-head .avatar { width: 38px; height: 38px; font-size: 1.1rem; }
+  .msg-name { font-weight: 700; font-size: 1.12rem; }
+  .msg-time { color: #93a0c4; font-size: .92rem; }
+  .badge {
+    margin-left: auto; background: #f59e0b; color: #1b2547; font-weight: 700;
+    font-size: .85rem; border-radius: 999px; padding: 3px 12px; flex: none;
+  }
+  .msg-text { font-size: 1.12rem; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+  .mention { color: #fcd34d; font-weight: 700; }
+  #composer {
+    width: 100%; max-width: 860px; margin: 0 auto;
+    padding: 10px 16px 8px; display: flex; gap: 10px; align-items: flex-end;
+  }
+  #input {
+    flex: 1; background: rgba(255,255,255,.07); color: #eef1fb;
+    border: 2px solid rgba(255,255,255,.16); border-radius: 16px;
+    padding: 14px 16px; font-size: 1.12rem; font-family: inherit;
+    resize: none; max-height: 140px; outline: none;
+  }
+  #input:focus { border-color: #a78bfa; }
+  #input::placeholder { color: #93a0c4; }
+  #sendBtn {
+    background: linear-gradient(135deg, #a78bfa, #f472b6); color: #fff;
+    border: none; border-radius: 16px; padding: 15px 30px;
+    font-size: 1.15rem; font-weight: 800; letter-spacing: .05em; cursor: pointer;
+    box-shadow: 0 6px 18px rgba(167,139,250,.4); transition: transform .1s;
+  }
+  #sendBtn:hover { transform: translateY(-1px); }
+  #sendBtn:disabled { opacity: .55; cursor: default; transform: none; }
+  footer {
+    text-align: center; color: #8b96ba; font-size: .92rem;
+    padding: 8px 16px 16px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>💬 PHÒNG CHAT ĐỘI AI</h1>
+  <p>Nói chuyện chung của cả đội · Tin mới nhất ở dưới cùng</p>
+</header>
+
+<div id="nameBar">
+  <div class="label" id="nameLabel">Bạn đang chat với tên:</div>
+</div>
+<div id="status"></div>
+
+<div id="messages"></div>
+
+<div id="composer">
+  <textarea id="input" rows="1" placeholder="Nhắn cho cả phòng... (gõ @ rồi tên để nhắc bạn)"></textarea>
+  <button id="sendBtn">GỬI</button>
+</div>
+
+<footer>✍️ Created by Mrs. Thanh Giang — Giáo viên tiếng Anh, Trường THPT Chuyên Thoại Ngọc Hầu, tỉnh An Giang</footer>
+
+<script>
+/* ===== CẤU HÌNH — sửa 1 dòng URL backend là phòng chạy ===== */
+const CONFIG = {
+  BACKEND_URL: "",              // <-- dán URL Web App Apps Script vào đây
+  ROOM_KEY: "VcaJVC3F0Djnm7Sj"  // key chung của phòng
+};
+/* ========================================================== */
+
+const MEMBERS = [
+  { name: "Cô Giang", letter: "G", color: "#f9a8d4" },
+  { name: "Cục Dàng", letter: "C", color: "#fcd34d" },
+  { name: "Bé Yêu",   letter: "Y", color: "#7dd3fc" },
+  { name: "Bé Bé",    letter: "B", color: "#6ee7b7" },
+  { name: "Bà Nai",   letter: "N", color: "#c4b5fd" }
+];
+const SEED = [{
+  name: "Cục Dàng",
+  time: new Date().toISOString(),
+  text: "Chào cô Giang và cả đội! 💛 Đây là phòng chat chung của đội mình — cô, Cục Dàng, Bé Yêu, Bé Bé cùng nhắn tin tại đây, bà Nai tham gia qua cô chuyển lời. Muốn nhắc riêng bạn nào, cứ gõ @ rồi tên bạn đó nhé!"
+}];
+
+let myName = "Cô Giang";        // chỉ lưu trong bộ nhớ tab
+let messages = [];
+const $ = id => document.getElementById(id);
+const memberOf = n => MEMBERS.find(m => m.name === n) || { name: n, letter: (n || "?")[0].toUpperCase(), color: "#cbd5e1" };
+
+function buildNameBar() {
+  const bar = $("nameBar");
+  bar.querySelectorAll(".chip").forEach(c => c.remove());
+  MEMBERS.forEach(m => {
+    const b = document.createElement("button");
+    b.className = "chip" + (m.name === myName ? " active" : "");
+    b.innerHTML = `<span class="avatar" style="background:${m.color}">${m.letter}</span>${m.name}`;
+    b.onclick = () => { myName = m.name; buildNameBar(); render(); };
+    bar.appendChild(b);
+  });
+  $("nameLabel").textContent = "Bạn đang chat với tên: " + myName;
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function highlight(text) {
+  let html = esc(text);
+  const names = MEMBERS.map(m => m.name).concat(["everyone", "cả phòng"]);
+  names.sort((a, b) => b.length - a.length).forEach(n => {
+    html = html.replace(new RegExp("@" + n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"),
+      m => `<span class="mention">${m}</span>`);
+  });
+  return html;
+}
+function mentionsMe(text) {
+  const t = String(text).toLowerCase();
+  return t.includes("@" + myName.toLowerCase()) || t.includes("@everyone") || t.includes("@cả phòng");
+}
+function fmtTime(iso) {
+  const d = new Date(iso);
+  if (isNaN(d)) return "";
+  return d.toLocaleTimeString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit" });
+}
+
+function render() {
+  const box = $("messages");
+  const list = messages.length ? messages : SEED;
+  box.innerHTML = list.map(m => {
+    const mem = memberOf(m.name);
+    const me = mentionsMe(m.text) && m.name !== myName;
+    return `<div class="msg${me ? " mention-me" : ""}">
+      <div class="msg-head">
+        <span class="avatar" style="background:${mem.color}">${mem.letter}</span>
+        <span class="msg-name">${esc(m.name)}</span>
+        <span class="msg-time">${fmtTime(m.time)}</span>
+        ${me ? '<span class="badge">Nhắc bạn</span>' : ""}
+      </div>
+      <div class="msg-text">${highlight(m.text)}</div>
+    </div>`;
+  }).join("");
+  box.scrollTop = box.scrollHeight;
+}
+
+function setStatus(s) { $("status").textContent = s || ""; }
+
+async function loadMessages() {
+  if (!CONFIG.BACKEND_URL) {
+    setStatus("⏳ Phòng đang chờ kết nối máy chủ tin nhắn — tin nhắn sẽ hoạt động khi nối xong ạ.");
+    render();
+    return;
+  }
+  try {
+    const res = await fetch(CONFIG.BACKEND_URL + "?t=" + Date.now());
+    const data = await res.json();
+    if (data && data.ok && Array.isArray(data.messages)) {
+      messages = data.messages;
+      setStatus("");
+      render();
+    }
+  } catch (e) { /* giữ nguyên danh sách cũ, thử lại lượt sau */ }
+}
+
+async function sendMessage() {
+  const input = $("input");
+  const text = input.value.trim();
+  if (!text) return;
+  if (!CONFIG.BACKEND_URL) {
+    setStatus("⏳ Phòng đang chờ kết nối máy chủ tin nhắn nên chưa gửi được ạ — nối xong là nhắn ngay được.");
+    return;
+  }
+  const btn = $("sendBtn");
+  btn.disabled = true;
+  try {
+    const res = await fetch(CONFIG.BACKEND_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ key: CONFIG.ROOM_KEY, name: myName, text: text })
+    });
+    const data = await res.json();
+    if (data && data.ok) {
+      input.value = "";
+      input.style.height = "auto";
+      await loadMessages();
+    } else {
+      setStatus("⚠️ Gửi chưa được, bạn thử lại giúp mình nhé.");
+    }
+  } catch (e) {
+    setStatus("⚠️ Gửi chưa được (mạng chập chờn), bạn thử lại giúp mình nhé.");
+  } finally {
+    btn.disabled = false;
+    input.focus();
+  }
+}
+
+$("sendBtn").onclick = sendMessage;
+$("input").addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+});
+$("input").addEventListener("input", e => {
+  e.target.style.height = "auto";
+  e.target.style.height = Math.min(e.target.scrollHeight, 140) + "px";
+});
+
+buildNameBar();
+loadMessages();
+setInterval(loadMessages, 9000);
+</script>
+</body>
+</html>
